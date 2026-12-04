@@ -1,5 +1,7 @@
 # 🥚 Available Eggs
 
+[![CI](https://github.com/edisol1/available_eggs/actions/workflows/ci.yml/badge.svg)](https://github.com/edisol1/available_eggs/actions/workflows/ci.yml)
+
 A tiny web app where farms report the eggs they have available. One accessible form, server-side
 validation with friendly messages, a live grid of all entries, JSON and CSV export, and SQLite
 storage, so data survives restarts.
@@ -13,6 +15,13 @@ storage, so data survives restarts.
 ## Quick start
 
 You need **Python 3.10 or newer** (`python3 --version`). Nothing else: SQLite ships with Python.
+
+**Get the code**
+
+```bash
+git clone https://github.com/edisol1/available_eggs.git
+cd available_eggs
+```
 
 **macOS / Linux: one command**
 
@@ -164,7 +173,7 @@ Browser / curl ───▶ │ before_request: start timer              │
 ```
 
 ```
-available-eggs/
+available_eggs/
 ├── app.py              # app factory, routes, request logging, error handlers, entry point
 ├── validation.py       # field rules + friendly messages (single source of truth)
 ├── storage.py          # SQLite repository (schema, insert, list, health check)
