@@ -1,0 +1,182 @@
+{#- Field helpers: label, required marker, max length and options all come from validation.FIELDS -#}
+{% macro label_for(name) -%}
+  {%- set f = rules.fields[name] -%}
+  <label for="{{ name }}">{{ f.label }}{% if f.required %}<span class="req" aria-hidden="true"> *</span>{% endif %}</label>
+{%- endmacro %}
+
+{% macro described_by(name, hint) -%}
+  {%- if hint %}{{ name }}-hint {% endif %}{{ name }}-error
+{%- endmacro %}
+
+{% macro input(name, type="text", autocomplete=none, inputmode=none, hint=none, prefix=none, cls="") -%}
+  {%- set f = rules.fields[name] -%}
+  <div class="field {{ cls }}">
+    {{ label_for(name) }}
+    {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+    <div class="control{% if prefix %} control--prefixed{% endif %}">
+      {% if prefix %}<span class="prefix" aria-hidden="true">{{ prefix }}</span>{% endif %}
+      <input id="{{ name }}" name="{{ name }}" type="{{ type }}"
+             {%- if f.max_length %} maxlength="{{ f.max_length }}"{% endif %}
+             {%- if f.required %} required{% endif %}
+             {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+             {%- if inputmode %} inputmode="{{ inputmode }}"{% endif %}
+             aria-describedby="{{ described_by(name, hint) }}">
+    </div>
+    <p class="error" id="{{ name }}-error"></p>
+  </div>
+{%- endmacro %}
+
+{% macro select(name, cls="") -%}
+  {%- set f = rules.fields[name] -%}
+  <div class="field {{ cls }}">
+    {{ label_for(name) }}
+    <select id="{{ name }}" name="{{ name }}"{% if f.required %} required{% endif %} aria-describedby="{{ name }}-error">
+      <option value="">Select…</option>
+      {% for code, text in f.choices.items() %}<option value="{{ code }}">{{ text }}</option>
+      {% endfor %}
+    </select>
+    <p class="error" id="{{ name }}-error"></p>
+  </div>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Report eggs your farm has available and browse current availability.">
+  <title>Available Eggs</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="36" height="36">
+      <div>
+        <h1>Available Eggs</h1>
+        <p class="tagline">Tell buyers what your farm has ready to sell.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Report available eggs</h2>
+      <p class="muted">Fields marked <span class="req">*</span> are required.</p>
+
+      <div id="error-summary" class="error-summary" tabindex="-1" hidden>
+        <h3 id="error-summary-title">Please fix the following:</h3>
+        <ul id="error-list"></ul>
+      </div>
+
+      <form id="entry-form" action="{{ url_for('submit') }}" method="post" novalidate>
+        <fieldset>
+          <legend>Farm &amp; contact</legend>
+          <div class="grid">
+            {{ input("farm_name", autocomplete="organization") }}
+            {{ input("contact_name", autocomplete="name") }}
+            {{ input("phone", type="tel", autocomplete="tel") }}
+            {{ input("email", type="email", autocomplete="email") }}
+            {{ input("location", autocomplete="postal-code", hint="5-digit ZIP or a city, e.g. 94952 or Petaluma, CA", cls="span-2") }}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Eggs</legend>
+          <div class="grid grid--4">
+            {{ select("egg_type") }}
+            {{ select("size") }}
+            {{ select("grade") }}
+            {{ select("pack") }}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Quantity &amp; price</legend>
+          <div class="grid grid--3">
+            {#- type="text" + inputmode="decimal": numeric keypad on phones, and the server's
+                friendly "must be a number" message is shown instead of the browser silently
+                dropping what was typed (which type="number" does). -#}
+            {{ input("quantity_value", inputmode="decimal") }}
+            {{ select("quantity_unit") }}
+            {{ input("price_per_dozen", inputmode="decimal", prefix="$") }}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Availability</legend>
+          <div class="grid">
+            {{ input("available_start", type="date") }}
+            {{ input("available_end", type="date") }}
+            <div class="field span-2">
+              {{ label_for("notes") }}
+              <textarea id="notes" name="notes" rows="3" maxlength="{{ rules.fields.notes.max_length }}"
+                        aria-describedby="notes-hint notes-error"></textarea>
+              <p class="hint" id="notes-hint">Pickup details, delivery radius, anything buyers should know.</p>
+              <p class="error" id="notes-error"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-button" class="button">Save entry</button>
+          <button type="reset" class="button button--ghost">Clear form</button>
+        </div>
+        <p id="form-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="entries-title">
+      <div class="section-head">
+        <h2 id="entries-title">Entries <span id="entry-count" class="count"></span></h2>
+        <div class="section-actions">
+          <label class="visually-hidden" for="filter">Filter entries</label>
+          <input id="filter" type="search" placeholder="Filter entries…" autocomplete="off">
+          <a class="button button--secondary" href="{{ url_for('export_csv') }}" download>Download CSV</a>
+          <a class="button button--secondary" href="{{ url_for('entries') }}" target="_blank" rel="noopener">View JSON</a>
+        </div>
+      </div>
+
+      {#- Focusable + labelled so keyboard users can scroll the wide table sideways -#}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Entries table (scrolls sideways)">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Farm</th>
+              <th scope="col">Contact</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Email</th>
+              <th scope="col">Location</th>
+              <th scope="col">Type</th>
+              <th scope="col">Size</th>
+              <th scope="col">Grade</th>
+              <th scope="col">Pack</th>
+              <th scope="col" class="num">Quantity</th>
+              <th scope="col" class="num">Price / dozen</th>
+              <th scope="col">Available from</th>
+              <th scope="col">Available until</th>
+              <th scope="col">Notes</th>
+              <th scope="col">Submitted</th>
+            </tr>
+          </thead>
+          <tbody id="entries-body">
+            <tr><td colspan="15" class="table-message">Loading entries…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <a href="{{ url_for('entries') }}">/entries</a> ·
+    <a href="{{ url_for('export_csv') }}">/export.csv</a> ·
+    <a href="{{ url_for('healthz') }}">/healthz</a>
+  </footer>
+
+  {#- Validation rules for the browser, generated from validation.py (data, not code) -#}
+  <script type="application/json" id="validation-rules">{{ rules|tojson }}</script>
+</body>
+</html>

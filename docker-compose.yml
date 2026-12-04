@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - eggs-data:/data   # named volume: data survives `docker compose down` / restarts
+
+volumes:
+  eggs-data:

@@ -1,0 +1,6 @@
+﻿id,created_at,farm_name,contact_name,phone,email,location,egg_type,size,grade,pack,quantity_value,quantity_unit,price_per_dozen,available_start,available_end,notes
+40f95f63-bc8e-4107-b763-393439ac8c46,2026-12-04T21:35:37Z,Sunny Acres Farm,Maria Lopez,(707) 555-0142,maria@sunnyacres.example,94952,PastureRaised,Large,AA,12ct_carton,120,dozen,4.75,2026-12-07,2026-12-21,"Pickup Mon–Fri, 8am–4pm. Can deliver within 25 miles."
+42b0395b-1213-4403-be31-4af5390c8ea8,2026-12-04T21:35:37Z,Hilltop Hens Co-op,Dev Patel,,orders@hilltophens.example,"Petaluma, CA",Organic,XLarge,A,30dozen_case,12,cases,5.25,2026-12-05,,
+ded9a319-f1ae-495d-b39c-a63d0220ce52,2026-12-04T21:35:37Z,Red Barn Poultry,Sam Okafor,559-555-0187,,93721,Conventional,Medium,B,24ct_tray,300,trays,2.10,,,Grade B: ideal for bakeries and food service.
+d5a03ec2-babc-40c3-9c88-a572c442970f,2026-12-04T21:35:37Z,Prairie Wind Farms,Jo Anders,402.555.0119,,"Lincoln, NE",CageFree,Jumbo,AA,18ct_carton,450,cartons,3.95,2026-12-10,2027-01-31,
+46afc603-c558-4cfd-92c2-86e18b2b725b,2026-12-04T21:35:37Z,Golden Yolk Processing,Lee Chen,,lee@goldenyolk.example,95376,FreeRange,Large,A,Liquid_30lb,1500,lb,3.40,,,"Pasteurized liquid whole egg, ""ready to ship"" in 30 lb bag-in-box."
